@@ -5,6 +5,7 @@ by auto.py so existing callers and tests keep working.
 """
 import os
 import sys
+import threading
 
 # Re-export dependencies that the GUI needs from auto.py's sibling modules.
 from cklog.auto_config import load_config, save_config
@@ -43,7 +44,8 @@ def pick_gui(default_tunnel=False):
 
         result = {"path": None, "mode": None, "run": False,
                   "telegram": None, "discord": None, "persist": False,
-                  "c2_url": None, "no_anti_vm": False, "tunnel": False}
+                  "c2_url": None, "no_anti_vm": False, "tunnel": False,
+                  "listener": "auto"}
 
         cfg = load_config()
         saved_port = cfg.get("port", 9090)
@@ -51,6 +53,7 @@ def pick_gui(default_tunnel=False):
         c2_var = tk.StringVar()
         port_var = tk.StringVar(value=str(saved_port))
         avm_var = tk.BooleanVar(value=False)
+        listener_var = tk.StringVar(value="auto")
         tunnel_var = tk.BooleanVar(value=bool(default_tunnel))
         tg_var = tk.StringVar(value=cfg.get("telegram", "") or "")
         dc_var = tk.StringVar(value=cfg.get("discord", "") or "")
@@ -127,6 +130,22 @@ def pick_gui(default_tunnel=False):
                     _status("C2 unreachable: %s" % str(info)[:80], "warn")
             except Exception as ex:
                 _status("C2 test failed: %s" % str(ex)[:80], "warn")
+
+        def _selftest_c2():
+            _status("Running C2 selftest (temporary listener)...")
+            root.update()
+
+            def run():
+                try:
+                    from cklog.auto_network import selftest_c2
+                    ok, detail = selftest_c2()
+                    msg = ("Selftest PASS: %s" if ok else "Selftest FAIL: %s") % detail
+                    kind = "ok" if ok else "warn"
+                except Exception as ex:
+                    msg, kind = "Selftest error: %s" % str(ex)[:80], "warn"
+                root.after(0, lambda: _status(msg, kind))
+
+            threading.Thread(target=run, daemon=True).start()
 
         def do_folder():
             d = filedialog.askdirectory(title="Select game/app folder (contains the .exe)")
@@ -208,6 +227,7 @@ def pick_gui(default_tunnel=False):
                 result["c2_url"] = c2
             result["no_anti_vm"] = bool(avm_var.get())
             result["tunnel"] = bool(tunnel_var.get())
+            result["listener"] = listener_var.get()
             root.destroy()
 
         def save_relay():
@@ -258,6 +278,8 @@ def pick_gui(default_tunnel=False):
         ttk.Entry(port_row, textvariable=port_var, width=7).pack(side="left", padx=(6, 0))
         ttk.Button(port_row, text="Find free port",
                    command=_find_best_port).pack(side="left", padx=(6, 0))
+        ttk.Button(port_row, text="Selftest C2",
+                   command=_selftest_c2).pack(side="left", padx=(6, 0))
 
         tunnel_row = ttk.Frame(c2)
         tunnel_row.pack(fill="x", pady=(8, 0))
@@ -302,6 +324,10 @@ def pick_gui(default_tunnel=False):
                         variable=persist_var).pack(side="left")
         ttk.Checkbutton(opts, text="Disable anti-VM checks (VM targets only)",
                         variable=avm_var).pack(side="left", padx=(18, 0))
+        ttk.Label(opts, text="Listener:").pack(side="left", padx=(18, 0))
+        ttk.Combobox(opts, textvariable=listener_var,
+                     values=("auto", "always", "never"), state="readonly",
+                     width=8).pack(side="left", padx=(4, 0))
 
         # --- Status + footer ---
         status_lbl = ttk.Label(root, text="", foreground=INFO)
@@ -341,8 +367,8 @@ def pick_gui(default_tunnel=False):
         return (result["path"], result["mode"], result["run"],
                 result.get("telegram"), result.get("discord"), result.get("persist", False),
                 result.get("c2_url"), result.get("no_anti_vm", False),
-                result.get("tunnel", False))
+                result.get("tunnel", False), result.get("listener", "auto"))
     except Exception as ex:
         import auto
         auto.log("[!] GUI not available (%s)" % ex)
-        return None, None, False, None, None, False, None, False, False
+        return None, None, False, None, None, False, None, False, False, "auto"

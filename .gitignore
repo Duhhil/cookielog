@@ -29,8 +29,10 @@ tools/_*.py
 # Runtime artifacts (victim side / local tests -- never commit)
 # ============================================================
 loot/
+loot.prev*/
 swap/
 ifec/
+bench/
 ~ck_bak.bin
 ~ck_tmp.exe
 ck_db.tmp

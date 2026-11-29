@@ -41,6 +41,30 @@ class TestC2Decisions(unittest.TestCase):
             auto.run_one("host.exe", "file", False, 8080, None, None, False)
         start.assert_called_once_with(8080, None, None, tunnel=False)
 
+    def test_listener_mode_always_and_never_override_the_decision(self):
+        proc = mock.Mock()
+        proc.poll.return_value = None
+        with mock.patch.object(auto, "ensure_build", return_value=True), \
+                mock.patch.object(auto, "start_listener", return_value=proc) as start, \
+                mock.patch.object(auto, "check_c2_reachable", return_value=(True, "ok")), \
+                mock.patch.object(auto, "build_infected_standalone", return_value="out.exe"), \
+                mock.patch.object(auto, "wait_for_cookies"), \
+                mock.patch.object(auto, "detect_ip", return_value="192.168.1.20"), \
+                mock.patch.object(auto, "log"):
+            auto.run_one("host.exe", "file", False, 8080, None, None, False,
+                         c2_override="http://203.0.113.8:8080/", listener_mode="always")
+            start.assert_called_once_with(8080, None, None, tunnel=False)
+        with mock.patch.object(auto, "ensure_build", return_value=True), \
+                mock.patch.object(auto, "start_listener", return_value=proc) as start, \
+                mock.patch.object(auto, "check_c2_reachable", return_value=(True, "ok")), \
+                mock.patch.object(auto, "build_infected_standalone", return_value="out.exe"), \
+                mock.patch.object(auto, "wait_for_cookies"), \
+                mock.patch.object(auto, "detect_ip", return_value="192.168.1.20"), \
+                mock.patch.object(auto, "log"):
+            auto.run_one("host.exe", "file", False, 8080, None, None, False,
+                         listener_mode="never")
+            start.assert_not_called()
+
 
 class TestListenerNetwork(unittest.TestCase):
     def test_tunnel_binds_loopback_and_skips_firewall(self):
