@@ -17,6 +17,7 @@ from tkinter import filedialog, ttk
 
 from cklog import stage
 from cklog.stage import patch_loader
+from cklog.auto_config import load_config
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BIN  = os.path.join(HERE, "bin")
@@ -188,8 +189,7 @@ def saved_port():
     """C2 port saved by auto.py in config.json -- pick.py used to hardcode 9090,
     which embedded a C2 URL pointing at a port where nothing was listening."""
     try:
-        with open(os.path.join(HERE, "config.json"), encoding="utf-8") as f:
-            return int(json.load(f).get("port") or 9090)
+        return int(load_config().get("port") or 9090)
     except Exception:
         return 9090
 
@@ -686,7 +686,7 @@ def gui():
         L("[*] output goes to ifec/")
         c2 = c2var.get().strip()
         if not c2: c2 = ""
-        build_infected(sel[0], c2, L)
+        build_infected(sel[0], c2, log=L)
 
     btn_go.configure(command=go)
     btn_gen.configure(command=gen)

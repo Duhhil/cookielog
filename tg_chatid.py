@@ -17,10 +17,9 @@ Output:
     Prints your chat ID and the full --telegram string to paste into auto.py.
     Also saves it to config.json automatically.
 """
-import json, os, sys, urllib.request
+import json, sys, urllib.request
 
-HERE   = os.path.dirname(os.path.abspath(__file__))
-CONFIG = os.path.join(HERE, "config.json")
+from cklog.auto_config import load_config, save_config
 
 def main():
     if len(sys.argv) < 2:
@@ -88,18 +87,11 @@ def main():
     print("  python auto.py game.exe --telegram %s" % full_telegram)
     print("=" * 55)
 
-    # Save to config.json
-    cfg = {}
-    if os.path.exists(CONFIG):
-        try:
-            with open(CONFIG, encoding="utf-8") as f:
-                cfg = json.load(f)
-        except Exception:
-            pass
-    cfg["telegram"] = full_telegram
+    # Save to the same config.json that auto.py reads (cklog/config.json)
     try:
-        with open(CONFIG, "w", encoding="utf-8") as f:
-            json.dump(cfg, f, indent=2, ensure_ascii=False)
+        cfg = load_config()
+        cfg["telegram"] = full_telegram
+        save_config(cfg)
         print("\n[+] Saved to config.json -- next time just run: python auto.py game.exe")
     except Exception as ex:
         print("\n[-] Could not save config: %s" % ex)

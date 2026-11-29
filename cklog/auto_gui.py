@@ -119,7 +119,7 @@ def pick_gui(default_tunnel=False):
             _status("Testing the C2...")
             root.update()
             try:
-                from auto_network import check_c2_reachable
+                from cklog.auto_network import check_c2_reachable
                 ok, info = check_c2_reachable(url, timeout=3)
                 if ok:
                     _status("C2 reachable (%s)." % info, "ok")

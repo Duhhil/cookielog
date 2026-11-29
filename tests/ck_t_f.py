@@ -70,7 +70,7 @@ def main():
     multi = [k for k, v in dup.items() if len(v) > 1]
     print("[swap] %d cookies with the same domain/name/path and distinct values" % len(multi))
 
-    print("\n"=== %d failures ==="" % len(fails))
+    print("\n=== %d failures ===" % len(fails))
     for f in fails:
         print("  - " + f)
     return 1 if fails else 0

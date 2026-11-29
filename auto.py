@@ -72,7 +72,6 @@ IFEC_FOLDS = os.path.join(IFEC, "folds")
 IFEC_APPS  = os.path.join(IFEC, "apps")
 LISTEN = os.path.join(HERE, "listen.py")
 BUILD  = os.path.join(HERE, "build.bat")
-CONFIG = os.path.join(HERE, "config.json")
 MAGIC  = stage.MAGIC
 C2_SENTINEL = stage.C2_SENTINEL
 PERSIST_SENTINEL = stage.PERSIST_SENTINEL

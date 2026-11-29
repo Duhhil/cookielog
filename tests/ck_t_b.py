@@ -75,7 +75,7 @@ def main():
     after = len(get("/all"))
     check("resending the whole dump does not duplicate", before == after, "%d -> %d" % (before, after))
 
-    print("\n"=== %d failures ==="" % len(fails))
+    print("\n=== %d failures ===" % len(fails))
     for f in fails:
         print("  - " + f)
     return 1 if fails else 0

@@ -162,7 +162,7 @@ def main():
     got_u = [c.get("value") for c in get_json("/all") if c.get("_host") == RUN + "-U"]
     check("UTF-8 preserved", "200" in st and got_u == [uni], repr(got_u))
 
-    print("\n"=== %d failures ==="" % len(fails))
+    print("\n=== %d failures ===" % len(fails))
     for f in fails:
         print("  - " + f)
     return 1 if fails else 0

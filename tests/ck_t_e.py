@@ -35,7 +35,7 @@ def main():
 
     a = load_auto()
     sys.path.insert(0, REPO)
-    import peutil
+    from cklog import pe as peutil
     sent = a.C2_SENTINEL
     print("[loader] C2_SENTINEL=%r  slot=256" % sent)
 
@@ -68,11 +68,13 @@ def main():
     twice = a._patch_loader(patched, url)
     check("patch idempotent", twice == patched)
 
-    # URLs larger than the slot must not overflow it.
+    # URLs larger than the slot are rejected, not silently truncated.
     long_url = "http://" + "a" * 400 + ":9400/"
-    p2 = a._patch_loader(raw, long_url)
-    check("URL > 255 truncated without overflow", len(p2) == len(raw) and
-          p2[idx:idx + 256].rstrip(b"\0") == long_url.encode()[:255])
+    try:
+        a._patch_loader(raw, long_url)
+        check("URL > 255 rejected", False, "expected ValueError")
+    except ValueError:
+        check("URL > 255 rejected", True)
 
     # The [loader][host][len][MAGIC] trailer is extractable.
     host = b"MZ" + os.urandom(5000)
@@ -115,7 +117,7 @@ def main():
     else:
         print("[sample] no infected sample in ifec/apps")
 
-    print("\n"=== %d failures ==="" % len(fails))
+    print("\n=== %d failures ===" % len(fails))
     for f in fails:
         print("  - " + f)
     return 1 if fails else 0
