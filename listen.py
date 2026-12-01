@@ -380,12 +380,12 @@ class Handler(BaseHTTPRequestHandler):
             print("[-] rejected POST: declared %d bytes, received %d" % (length, len(body)))
             return
         try:
-            payload = json.loads(body.decode("utf-8", "replace"))
+            payload = json.loads(body.decode("utf-8"))
         except Exception as ex:
             self.send_response(400)
             self.end_headers()
             self.wfile.write(b"bad json")
-            print("[-] invalid JSON (%d bytes): %s" % (length, ex))
+            print("[-] invalid UTF-8 or JSON (%d bytes): %s" % (length, ex))
             return
 
         # Two wire shapes: a bare list (all current payloads) and the stage-2
@@ -398,7 +398,10 @@ class Handler(BaseHTTPRequestHandler):
             cookies = payload
         if not isinstance(cookies, list):
             cookies = [cookies]
-        cookies = [c for c in cookies if isinstance(c, dict) and c.get("name")]
+        named = [c for c in cookies if isinstance(c, dict) and c.get("name")]
+        if len(named) != len(cookies):
+            print("[-] dropped %d unnamed or non-object row(s)" % (len(cookies) - len(named)))
+        cookies = named
         if not cookies:
             # A bare empty list is a valid empty dump from the payload; a dict
             # without records is a malformed envelope and must not be written.
